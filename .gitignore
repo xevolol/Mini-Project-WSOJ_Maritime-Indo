@@ -1,0 +1,6 @@
+raw-data/*
+clean-data/*
+backups/*
+logs/
+*.log
+!.gitkeep

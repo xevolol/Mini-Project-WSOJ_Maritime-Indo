@@ -1,0 +1,14 @@
+#!/bin/bash
+
+PROJECT_DIR="/home/budi/datapipeline"
+
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Update terdeteksi di branch main, menjalankan post-merge hook..."
+
+chmod +x "$PROJECT_DIR"/scripts/*.sh
+
+if [ -f "$PROJECT_DIR/scripts/run_pipeline.sh" ]; then
+    echo "Menjalankan ulang pipeline..."
+    bash "$PROJECT_DIR/scripts/run_pipeline.sh"
+else
+    echo "Peringatan: run_pipeline.sh belum ditemukan, dilewati."
+fi

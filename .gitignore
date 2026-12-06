@@ -1,6 +1,10 @@
 raw-data/*
 clean-data/*
+data/raw/*
+data/clean/*
 backups/*
+*.tar.gz
+*.tgz
 logs/
 *.log
 !.gitkeep

@@ -1,8 +1,5 @@
 raw/
 clean/
 backup/
-logs/
-db/
-*.tar.gz
 *.log
-*.db
+*.tar.gz

@@ -28,6 +28,8 @@ trap 'on_error $LINENO' ERR
 
   "$DIR/03_summary_backup.sh"
   "$DIR/04_cleanup.sh"
+  cp "$BASE/clean/$TANGGAL/wave_warning.csv" /var/www/html/wave_warning.csv
+  cp "$BASE/clean/$TANGGAL/summary_$TANGGAL.txt" /var/www/html/summary.txt
   echo "[DONE] Pipeline selesai: $(date '+%Y-%m-%d %H:%M:%S')"
   echo "=========================================="
 } >> "$LOG_FILE" 2>&1

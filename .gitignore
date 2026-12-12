@@ -1,0 +1,8 @@
+raw/
+clean/
+backup/
+*.tar.gz
+*.json
+*.csv
+__pycache__/
+.DS_Store

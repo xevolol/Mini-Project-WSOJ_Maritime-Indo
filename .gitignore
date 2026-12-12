@@ -1,10 +1,8 @@
-raw-data/*
-clean-data/*
-data/raw/*
-data/clean/*
-backups/*
+raw/
+clean/
+backup/
 *.tar.gz
-*.tgz
-logs/
-*.log
-!.gitkeep
+*.json
+*.csv
+__pycache__/
+.DS_Store

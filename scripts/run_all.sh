@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+umask 027
 # =====================================================
 # run_all.sh - Script utama pipeline (dijalankan cron sebagai budi)
 # =====================================================

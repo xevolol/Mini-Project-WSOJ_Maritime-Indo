@@ -26,7 +26,7 @@ else
 fi
 
 # ---------- 2. Ambil data API BMKG ----------
-if curl -fsSL --max-time 20 -A "$UA" -e "https://$HOST/maritim/fisp" \
+if curl -fsSL --max-time 90 --retry 3 --retry-delay 5 -A "$UA" -e "https://$HOST/maritim/fisp" \
      -o "$OUT_FILE.tmp" "$URL" \
    && [ -s "$OUT_FILE.tmp" ] && jq -e . "$OUT_FILE.tmp" >/dev/null 2>&1; then
   mv "$OUT_FILE.tmp" "$OUT_FILE"

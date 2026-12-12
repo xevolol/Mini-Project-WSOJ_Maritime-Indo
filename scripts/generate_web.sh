@@ -11,6 +11,8 @@ SUM_SRC="$BASE/clean/$TANGGAL/summary_$TANGGAL.txt"
 
 TOTAL_DATA=0
 TINGGI_COUNT=0
+SEDANG_COUNT=0
+RENDAH_COUNT=0
 TABLE_HEAD=""
 TABLE_ROWS=""
 
@@ -19,11 +21,22 @@ if [ -f "$CSV_SRC" ]; then
   STATUS_TEXT="HEALTHY - Pipeline Aktif"
   STATUS_CLASS="status-ok"
 
-  TOTAL_DATA=$(awk 'NR>1 && NF>0 {c++} END {print c+0}' "$CSV_SRC")
+  TOTAL_DATA=$(awk -F',' 'NR>1 && NF>0 {c++} END {print c+0}' "$CSV_SRC")
 
-  TINGGI_COUNT=$(awk 'NR>1 && NF>0 {
-    low = tolower($0)
-    if (low ~ /(tinggi|sangat|ekstrem|waspada|awas|sedang|1\.25|1\.5|2\.0|2\.5|3\.0|4\.0)/) c++
+  # Hitung kategori langsung dari kolom ke-4 (Warning_Level)
+  TINGGI_COUNT=$(awk -F',' 'NR>1 && NF>0 {
+    lvl = tolower($4); gsub(/^[ \t"]+|[ \t"]+$/, "", lvl)
+    if (lvl ~ /(tinggi|ekstrem)/) c++
+  } END {print c+0}' "$CSV_SRC")
+
+  SEDANG_COUNT=$(awk -F',' 'NR>1 && NF>0 {
+    lvl = tolower($4); gsub(/^[ \t"]+|[ \t"]+$/, "", lvl)
+    if (lvl == "sedang") c++
+  } END {print c+0}' "$CSV_SRC")
+
+  RENDAH_COUNT=$(awk -F',' 'NR>1 && NF>0 {
+    lvl = tolower($4); gsub(/^[ \t"]+|[ \t"]+$/, "", lvl)
+    if (lvl ~ /(tenang|rendah|aman)/) c++
   } END {print c+0}' "$CSV_SRC")
 
   TABLE_HEAD=$(awk -F',' 'NR==1 {
@@ -36,12 +49,14 @@ if [ -f "$CSV_SRC" ]; then
   }' "$CSV_SRC")
 
   TABLE_ROWS=$(awk -F',' 'NR>1 && NF>0 {
-    low = tolower($0)
-    badge = "<span class=\"pill pill-safe\">NORMAL / RENDAH</span>"
-    if (low ~ /(sangat tinggi|ekstrem|awas|2\.5|3\.0|4\.0)/) {
-      badge = "<span class=\"pill pill-danger\">GELOMBANG SANGAT TINGGI</span>"
-    } else if (low ~ /(tinggi|waspada|sedang|1\.25|1\.5|2\.0)/) {
-      badge = "<span class=\"pill pill-warn\">WASPADA GELOMBANG TINGGI</span>"
+    lvl = tolower($4); gsub(/^[ \t"]+|[ \t"]+$/, "", lvl)
+    badge = "<span class=\"pill pill-safe\">TENANG / RENDAH (&lt;1.25m)</span>"
+    if (lvl ~ /(sangat tinggi|ekstrem)/) {
+      badge = "<span class=\"pill pill-danger\">SANGAT TINGGI (&gt;4.0m)</span>"
+    } else if (lvl == "tinggi") {
+      badge = "<span class=\"pill pill-high\">TINGGI (2.5 - 4.0m)</span>"
+    } else if (lvl == "sedang") {
+      badge = "<span class=\"pill pill-warn\">SEDANG (1.25 - 2.5m)</span>"
     }
     printf "<tr>"
     for(i=1; i<=NF; i++) {
@@ -55,9 +70,6 @@ else
   STATUS_CLASS="status-warn"
   TABLE_ROWS="<tr><td colspan='6'>Dataset CSV tanggal $TANGGAL belum tersedia.</td></tr>"
 fi
-
-AMAN_COUNT=$((TOTAL_DATA - TINGGI_COUNT))
-[ "$AMAN_COUNT" -lt 0 ] && AMAN_COUNT=0
 
 SUMMARY_CONTENT="Belum ada ringkasan statistik untuk tanggal $TANGGAL."
 [ -f "$SUM_SRC" ] && SUMMARY_CONTENT=$(cat "$SUM_SRC")
@@ -92,6 +104,7 @@ cat << HTML > "$WEB_DIR/index.html"
     th { background: #0f172a; color: #38bdf8; position: sticky; top: 0; }
     .pill { padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
     .pill-danger { background: #7f1d1d; color: #fca5a5; }
+    .pill-high { background: #9a3412; color: #fdba74; }
     .pill-warn { background: #78350f; color: #fde68a; }
     .pill-safe { background: #064e3b; color: #6ee7b7; }
   </style>
@@ -101,16 +114,16 @@ cat << HTML > "$WEB_DIR/index.html"
     <div class="topbar">
       <div>
         <h1>WSOJ Maritime Indo - Live Monitoring Portal</h1>
-        <small style="color:#94a3b8;">Automated BMKG Wave-Warning Data Pipeline</small>
+        <small style="color:#94a3b8;">End-to-End Automated BMKG Wave-Warning Data Pipeline (Apache + Bash)</small>
       </div>
       <span class="$STATUS_CLASS">$STATUS_TEXT</span>
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">Total Wilayah Terpantau</div><div class="kpi-val" style="color:#38bdf8;">$TOTAL_DATA</div></div>
-      <div class="kpi"><div class="kpi-label">Potensi Gelombang Tinggi</div><div class="kpi-val" style="color:#fbbf24;">$TINGGI_COUNT</div></div>
-      <div class="kpi"><div class="kpi-label">Kondisi Normal / Rendah</div><div class="kpi-val" style="color:#34d399;">$AMAN_COUNT</div></div>
-      <div class="kpi"><div class="kpi-label">Dataset Aktif</div><div class="kpi-val" style="font-size:1.3rem;padding-top:6px;">$TANGGAL</div></div>
+      <div class="kpi"><div class="kpi-label">Total Wilayah Peringatan</div><div class="kpi-val" style="color:#38bdf8;">$TOTAL_DATA</div></div>
+      <div class="kpi"><div class="kpi-label">Gelombang Tinggi (2.5-4.0m)</div><div class="kpi-val" style="color:#fb923c;">$TINGGI_COUNT</div></div>
+      <div class="kpi"><div class="kpi-label">Gelombang Sedang (1.25-2.5m)</div><div class="kpi-val" style="color:#fbbf24;">$SEDANG_COUNT</div></div>
+      <div class="kpi"><div class="kpi-label">Tenang / Rendah (&lt;1.25m)</div><div class="kpi-val" style="color:#34d399;">$RENDAH_COUNT</div></div>
     </div>
 
     <div class="main-grid">
@@ -123,7 +136,7 @@ cat << HTML > "$WEB_DIR/index.html"
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <h3 style="margin:0;">Status Gelombang Per Wilayah</h3>
-          <input type="text" id="q" class="search-box" placeholder="Cari wilayah..." onkeyup="f()">
+          <input type="text" id="q" class="search-box" placeholder="Cari wilayah / sedang / tinggi..." onkeyup="f()">
         </div>
         <div class="table-wrap">
           <table id="t">
@@ -150,3 +163,4 @@ cat << HTML > "$WEB_DIR/index.html"
 HTML
 
 echo "[WEB] Dashboard modern berhasil di-generate ke $WEB_DIR/index.html"
+

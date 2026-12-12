@@ -1,28 +1,31 @@
 #!/usr/bin/env bash
+# =====================================================
+# 03_summary_backup.sh - Ringkasan statistik + arsip tar.gz
+# =====================================================
 set -euo pipefail
 
-TANGGAL=$(date +%F)
-BASE="$HOME/maritim_de"
-CSV_IN="$BASE/clean/$TANGGAL/wave_warning.csv"
-SUMMARY_OUT="$BASE/clean/$TANGGAL/summary_$TANGGAL.txt"
-BACKUP_OUT="$BASE/backup/wave_$TANGGAL.tar.gz"
+BASE="/home/budi/datapipeline"
+TGL=$(date +%F)
+CSV_IN="$BASE/clean-data/$TGL/wave_warning.csv"
+SUMMARY_OUT="$BASE/clean-data/$TGL/summary_$TGL.txt"
+BACKUP_OUT="$BASE/backups/wave_$TGL.tar.gz"
 
-TOTAL_ROWS=$(($(wc -l < "$CSV_IN") - 1))
-[ "$TOTAL_ROWS" -lt 0 ] && TOTAL_ROWS=0
+mkdir -p "$BASE/backups"
+
+TOTAL=$(( $(wc -l < "$CSV_IN") - 1 ))
+[ "$TOTAL" -lt 0 ] && TOTAL=0
 
 {
-  echo "Tanggal : $TANGGAL"
+  echo "Tanggal : $TGL"
   echo "Sumber  : BMKG Maritim (wave-warning.json)"
-  echo "Total   : $TOTAL_ROWS baris data"
+  echo "Total   : $TOTAL baris data"
   echo "--- Sebaran Status ---"
-  if [ "$TOTAL_ROWS" -gt 0 ]; then
-    awk -F',' 'NR>1 {gsub(/^"|"$/, "", $3); print $3}' "$CSV_IN" | sort | uniq -c | sort -nr
-  else
-    echo "Belum ada baris data terdeteksi"
-  fi
+  awk -F',' 'NR>1 {print $4}' "$CSV_IN" | sort | uniq -c | sort -nr
+  echo "--- 5 Wilayah Terbanyak ---"
+  awk -F',' 'NR>1 {print $2}' "$CSV_IN" | sort | uniq -c | sort -nr | head -n 5
 } > "$SUMMARY_OUT"
 
-tar -czf "$BACKUP_OUT" -C "$BASE" "raw/$TANGGAL" "clean/$TANGGAL"
+tar -czf "$BACKUP_OUT" -C "$BASE" "raw-data/$TGL" "clean-data/$TGL"
 
 echo "[OK] Ringkasan : $SUMMARY_OUT"
-echo "[OK] Backup    : $BACKUP_OUT"
+echo "[OK] Arsip     : $BACKUP_OUT"

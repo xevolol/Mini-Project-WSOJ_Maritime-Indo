@@ -1,21 +1,40 @@
 #!/usr/bin/env bash
+# =====================================================
+# 01_fetch.sh - Tahap 1: cek jaringan + ambil data mentah
+# Sumber 1: API BMKG Maritim (peringatan gelombang)
+# Sumber 2: access log Apache lokal
+# =====================================================
 set -euo pipefail
 
+BASE="/home/budi/datapipeline"
 TGL=$(date +%F)
-RAW_DIR="$HOME/maritim_de/raw/$TGL"
+RAW_DIR="$BASE/raw-data/$TGL"
 OUT_FILE="$RAW_DIR/wave-warning.json"
-URL_WAVE="https://dataweb.bmkg.go.id/maritim/fisp/multi-api/wave-warning.json"
+SRC_FILE="$RAW_DIR/sumber.txt"
+HOST="dataweb.bmkg.go.id"
+URL="https://$HOST/maritim/fisp/multi-api/wave-warning.json"
+UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+ACCESS_LOG="/var/log/apache2/access.log"
 
 mkdir -p "$RAW_DIR"
 
-if curl -fsSL --max-time 15 \
-  -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" \
-  -e "https://dataweb.bmkg.go.id/maritim/fisp" \
-  -o "$OUT_FILE" \
-  "$URL_WAVE" && [ -s "$OUT_FILE" ]; then
-  echo "[OK] Data asli tersimpan: $OUT_FILE"
+# ---------- 1. Cek jaringan (ping / nc) ----------
+if nc -z -w 5 "$HOST" 443 >/dev/null 2>&1; then
+  echo "[OK] Jaringan: $HOST port 443 terjangkau"
 else
-  cat << 'SAMPLE' > "$OUT_FILE"
+  echo "[WARN] Jaringan: $HOST port 443 TIDAK terjangkau"
+fi
+
+# ---------- 2. Ambil data API BMKG ----------
+if curl -fsSL --max-time 20 -A "$UA" -e "https://$HOST/maritim/fisp" \
+     -o "$OUT_FILE.tmp" "$URL" \
+   && [ -s "$OUT_FILE.tmp" ] && jq -e . "$OUT_FILE.tmp" >/dev/null 2>&1; then
+  mv "$OUT_FILE.tmp" "$OUT_FILE"
+  echo "ASLI" > "$SRC_FILE"
+  echo "[OK] Data asli BMKG tersimpan: $OUT_FILE"
+else
+  rm -f "$OUT_FILE.tmp"
+  cat > "$OUT_FILE" << 'SAMPLE'
 {
   "regions": {
     "Laut Jawa Bagian Tengah": {
@@ -28,5 +47,15 @@ else
   }
 }
 SAMPLE
-  echo "[OK] Data sampel tersimpan: $OUT_FILE"
+  echo "SAMPEL" > "$SRC_FILE"
+  echo "[WARN] API BMKG gagal, memakai data SAMPEL: $OUT_FILE"
+fi
+
+# ---------- 3. Ambil access log Apache ----------
+if [ -r "$ACCESS_LOG" ]; then
+  cp "$ACCESS_LOG" "$RAW_DIR/access.log"
+  echo "[OK] Access log Apache tersalin: $RAW_DIR/access.log"
+else
+  : > "$RAW_DIR/access.log"
+  echo "[WARN] Access log Apache tidak bisa dibaca: $ACCESS_LOG"
 fi

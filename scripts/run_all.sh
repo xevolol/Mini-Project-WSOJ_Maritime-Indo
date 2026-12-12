@@ -1,38 +1,46 @@
 #!/usr/bin/env bash
+# =====================================================
+# run_all.sh - Script utama pipeline (dijalankan cron sebagai budi)
+# =====================================================
 set -euo pipefail
 
-BASE="$HOME/maritim_de"
+BASE="/home/budi/datapipeline"
 DIR="$BASE/scripts"
-TANGGAL=$(date +%F)
-LOG_FILE="$BASE/logs/pipeline_$TANGGAL.log"
-CSV_FILE="$BASE/clean/$TANGGAL/wave_warning.csv"
+LOG_DIR="/home/budi/logs"
+TGL=$(date +%F)
+LOG_FILE="$LOG_DIR/pipeline_$TGL.log"
+STATUS_FILE="$LOG_DIR/pipeline_status.txt"
+CSV_FILE="$BASE/clean-data/$TGL/wave_warning.csv"
 
-on_error() {
-  echo "[ERROR] Pipeline GAGAL pada baris $1 di waktu $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_FILE"
+mkdir -p "$LOG_DIR"
+waktu() { date '+%Y-%m-%d %H:%M:%S'; }
+
+gagal() {
+  echo "[ERROR] Pipeline GAGAL di baris $1 pada $(waktu)" >> "$LOG_FILE"
+  echo "GAGAL|$(waktu)|cek $LOG_FILE" > "$STATUS_FILE"
+  "$DIR/06_build_dashboard.sh" >> "$LOG_FILE" 2>&1 || true
 }
-trap 'on_error $LINENO' ERR
+trap 'gagal $LINENO' ERR
 
 {
   echo "=========================================="
-  echo "[START] Pipeline dijalankan: $(date '+%Y-%m-%d %H:%M:%S')"
+  echo "[START] Pipeline dijalankan: $(waktu)"
   "$DIR/01_fetch.sh"
   "$DIR/02_clean.sh"
 
-  ROW_COUNT=$(wc -l < "$CSV_FILE")
-  if [ "$ROW_COUNT" -le 1 ]; then
-    echo "[WARN] Data Quality Check: CSV kosong. Load DB dilewati."
+  BARIS=$(( $(wc -l < "$CSV_FILE") - 1 ))
+  if [ "$BARIS" -le 0 ]; then
+    echo "[WARN] Data Quality Check: CSV kosong, load DB dilewati"
   else
-    echo "[OK] Data Quality Check lolos ($((ROW_COUNT - 1)) baris valid)."
+    echo "[OK] Data Quality Check lolos: $BARIS baris valid"
     "$DIR/05_load_db.sh"
   fi
 
   "$DIR/03_summary_backup.sh"
   "$DIR/04_cleanup.sh"
-  cp "$BASE/clean/$TANGGAL/wave_warning.csv" /var/www/html/wave_warning.csv
-  cp "$BASE/clean/$TANGGAL/summary_$TANGGAL.txt" /var/www/html/summary.txt
-  bash "$BASE/scripts/generate_web.sh"
-  echo "[DONE] Pipeline selesai: $(date '+%Y-%m-%d %H:%M:%S')"
+
+  echo "BERHASIL|$(waktu)|$BARIS baris data" > "$STATUS_FILE"
+  "$DIR/06_build_dashboard.sh"
+  echo "[DONE] Pipeline selesai: $(waktu)"
   echo "=========================================="
 } >> "$LOG_FILE" 2>&1
-
-cat "$LOG_FILE"

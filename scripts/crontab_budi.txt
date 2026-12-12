@@ -1,0 +1,18 @@
+# =====================================================
+# Jadwal cron untuk user budi
+# Cara pasang (sebagai budi):
+#   crontab /home/budi/datapipeline/scripts/crontab_budi.txt
+# Format: menit jam tanggal bulan hari  perintah
+# =====================================================
+
+S=/home/budi/datapipeline/scripts
+L=/home/budi/logs/cron.log
+
+# Catat resource server setiap 5 menit
+*/5 * * * * $S/log_resource.sh >> $L 2>&1
+
+# Backup data bersih ke VM backup setiap jam (menit ke-0)
+0 * * * * $S/backup.sh >> $L 2>&1
+
+# Pipeline utama, aktifkan (hapus tanda #) setelah run_pipeline.sh siap
+# */30 * * * * $S/run_pipeline.sh >> $L 2>&1

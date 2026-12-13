@@ -1,0 +1,21 @@
+# =====================================================
+# Jadwal cron untuk user budi
+# Cara pasang (sebagai budi):
+#   crontab /home/budi/datapipeline/scripts/crontab_budi.txt
+# Format: menit jam tanggal bulan hari  perintah
+# =====================================================
+
+S=/home/budi/datapipeline/scripts
+L=/home/budi/logs/cron.log
+
+# Pipeline utama (ambil data, bersihkan, DB, arsip, dashboard) setiap 30 menit
+*/30 * * * * $S/run_all.sh >> $L 2>&1
+
+# Catat resource server setiap 5 menit
+*/5 * * * * $S/log_resource.sh >> $L 2>&1
+
+# Backup data bersih ke VM backup setiap jam (menit ke-15, setelah pipeline)
+15 * * * * $S/backup.sh >> $L 2>&1
+
+# Auto-deploy: ambil update dari GitHub tiap 10 menit (memicu hook post-merge)
+*/10 * * * * cd /home/budi/datapipeline && git pull -q >> $L 2>&1

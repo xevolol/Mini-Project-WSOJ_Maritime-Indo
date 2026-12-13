@@ -1,43 +1,40 @@
 #!/usr/bin/env bash
+# =====================================================
+# 05_load_db.sh - Simpan CSV bersih ke SQLite
+# =====================================================
 set -euo pipefail
 
-TANGGAL=$(date +%F)
-BASE="$HOME/maritim_de"
-CSV_IN="$BASE/clean/$TANGGAL/wave_warning.csv"
+BASE="/home/budi/datapipeline"
+TGL=$(date +%F)
+CSV_IN="$BASE/clean-data/$TGL/wave_warning.csv"
 DB_DIR="$BASE/db"
 DB_FILE="$DB_DIR/maritim.db"
 
 mkdir -p "$DB_DIR"
 
 if [ ! -s "$CSV_IN" ] || [ "$(wc -l < "$CSV_IN")" -le 1 ]; then
-  echo "[SKIP] CSV kosong atau tidak ada data baru untuk tanggal $TANGGAL. Load DB dilewati."
+  echo "[SKIP] CSV kosong untuk $TGL, load DB dilewati"
   exit 0
 fi
 
-sqlite3 "$DB_FILE" << 'SQL'
-CREATE TABLE IF NOT EXISTS wave_warnings (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    date TEXT,
-    area TEXT,
-    warning_level TEXT,
-    wave_height TEXT,
-    valid_until TEXT,
-    loaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-SQL
-
-sqlite3 "$DB_FILE" "DELETE FROM wave_warnings WHERE date = '$TANGGAL';"
-
-# Hapus baris header secara eksplisit lalu import semua baris data
-tail -n +2 "$CSV_IN" > "/tmp/wave_clean_$TANGGAL.csv"
-
 sqlite3 "$DB_FILE" << SQL
+CREATE TABLE IF NOT EXISTS wave_warnings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  date TEXT,
+  region TEXT,
+  area TEXT,
+  warning_level TEXT,
+  code TEXT,
+  loaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+DELETE FROM wave_warnings WHERE date = '$TGL';
+DROP TABLE IF EXISTS temp_import;
 .mode csv
-.import "/tmp/wave_clean_$TANGGAL.csv" temp_import
-INSERT INTO wave_warnings (date, area, warning_level, wave_height, valid_until)
-SELECT * FROM temp_import;
+.import "$CSV_IN" temp_import
+INSERT INTO wave_warnings (date, region, area, warning_level, code)
+  SELECT Date, Region, Area, Warning_Level, Code FROM temp_import;
 DROP TABLE temp_import;
 SQL
 
-rm -f "/tmp/wave_clean_$TANGGAL.csv"
-echo "[OK] Load ke SQLite selesai: $DB_FILE"
+JUMLAH=$(sqlite3 "$DB_FILE" "SELECT COUNT(*) FROM wave_warnings WHERE date = '$TGL';")
+echo "[OK] Load SQLite: $JUMLAH baris untuk $TGL -> $DB_FILE"

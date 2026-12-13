@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =====================================================
 # 06_build_dashboard.sh - Tahap 4: buat dashboard HTML
-# Isi: ringkasan data terbaru, link unduh CSV,
+# Isi: ringkasan data terbaru, legenda 7 tingkat BMKG (dari DevOps), link unduh CSV,
 #      status kesehatan pipeline (pipeline, backup, resource)
 # =====================================================
 set -euo pipefail
@@ -49,6 +49,20 @@ R_LOAD=$(ambil "$LOG_DIR/resource_latest.txt" 5)
 TOTAL=0
 [ -s "$CSV" ] && TOTAL=$(( $(wc -l < "$CSV") - 1 ))
 
+# ---------- Hitung jumlah per kategori BMKG (7 tingkat) ----------
+LEVELS=("tenang|Tenang|0.1 - 0.5 m|#3b82f6"
+        "rendah|Rendah|0.5 - 1.25 m|#22c55e"
+        "sedang|Sedang|1.25 - 2.5 m|#eab308"
+        "tinggi|Tinggi|2.5 - 4.0 m|#f97316"
+        "sangat tinggi|Sangat Tinggi|4.0 - 6.0 m|#ef4444"
+        "ekstrem|Ekstrem|6.0 - 9.0 m|#d946ef"
+        "sangat ekstrem|Sangat Ekstrem|&gt; 9.0 m|#111827")
+hitung() { # hitung <kategori huruf kecil>
+  if [ -s "$CSV" ]; then
+    awk -F',' -v k="$1" 'NR>1 {l=tolower($4); gsub(/^[ \t"]+|[ \t"]+$/,"",l); if (l==k) c++} END {print c+0}' "$CSV"
+  else echo 0; fi
+}
+
 TMP="$WEB/.index.html.tmp"
 {
 cat << HTML
@@ -75,7 +89,17 @@ cat << HTML
   table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
   th, td { padding: 8px 10px; border-bottom: 1px solid #e4e7eb; text-align: left; }
   th { background: #e9eef4; }
-  .tinggi { color: #c62828; font-weight: bold; } .sedang { color: #b26a00; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+  .leg { background: #fff; border-radius: 8px; padding: 10px 12px; border-left: 5px solid #64748b; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .leg .t { font-size: 13px; font-weight: bold; } .leg .r { font-size: 11px; color: #7b8794; }
+  .leg .n { font-size: 22px; font-weight: bold; margin-top: 4px; }
+  .note { background: #e9eef4; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #52606d; margin-top: 12px; }
+  .pill { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+  .p-tenang { background: #dbeafe; color: #1e40af; } .p-rendah { background: #dcfce7; color: #166534; }
+  .p-sedang { background: #fef9c3; color: #854d0e; } .p-tinggi { background: #ffedd5; color: #9a3412; }
+  .p-sangat-tinggi { background: #fee2e2; color: #991b1b; } .p-ekstrem { background: #fae8ff; color: #86198f; }
+  .p-sangat-ekstrem { background: #111827; color: #f9fafb; } .p-lain { background: #e5e7eb; color: #374151; }
+  .search { padding: 7px 10px; border: 1px solid #cbd2d9; border-radius: 6px; width: 260px; margin-bottom: 10px; }
   a { color: #0b5cad; }
   footer { text-align: center; font-size: 12px; color: #7b8794; padding: 20px; }
 </style>
@@ -109,15 +133,21 @@ cat << HTML
     <div class="small">Sumber data: $SRC</div></div>
 HTML
 
-if [ -s "$CSV" ]; then
-  awk -F',' 'NR>1 {print $4}' "$CSV" | sort | uniq -c | sort -nr | while read -r n lvl; do
-    lvl_e=$(printf '%s' "$lvl" | esc)
-    echo "  <div class=\"card\"><div class=\"label\">Status $lvl_e</div><div class=\"value $lvl_e\">$n</div></div>"
-  done
-fi
+cat << HTML
+</div>
+
+<h2>Klasifikasi Tinggi Gelombang (Standar BMKG)</h2>
+<div class="legend">
+HTML
+
+for item in "${LEVELS[@]}"; do
+  IFS='|' read -r key nama rentang warna <<< "$item"
+  echo "  <div class=\"leg\" style=\"border-left-color:$warna\"><div class=\"t\">$nama</div><div class=\"r\">$rentang</div><div class=\"n\">$(hitung "$key")</div></div>"
+done
 
 cat << HTML
 </div>
+<div class="note"><b>Catatan sumber data:</b> API BMKG <code>wave-warning.json</code> hanya memuat perairan yang berstatus peringatan dini (kategori Sedang ke atas), sehingga kategori Tenang dan Rendah biasanya bernilai 0.</div>
 
 <h2>Unduh Dataset Bersih (CSV)</h2>
 <ul>
@@ -132,19 +162,31 @@ cat << HTML
 </ul>
 
 <h2>Detail Peringatan ($TGL)</h2>
-<table>
+<input class="search" id="q" placeholder="Cari wilayah / sedang / tinggi..." onkeyup="cari()">
+<table id="t">
 <tr><th>No</th><th>Wilayah</th><th>Perairan</th><th>Status</th><th>Kode</th></tr>
 HTML
 
 if [ -s "$CSV" ]; then
   awk -F',' 'NR>1 {
     for (i = 1; i <= NF; i++) { gsub(/&/, "\\&amp;", $i); gsub(/</, "\\&lt;", $i); gsub(/>/, "\\&gt;", $i); gsub(/"/, "", $i) }
-    printf "<tr><td>%d</td><td>%s</td><td>%s</td><td class=\"%s\">%s</td><td>%s</td></tr>\n", NR-1, $2, $3, $4, $4, $5
+    l = tolower($4); gsub(/^[ \t]+|[ \t]+$/, "", l)
+    cls = "p-lain"
+    if (l=="tenang"||l=="rendah"||l=="sedang"||l=="tinggi"||l=="sangat tinggi"||l=="ekstrem"||l=="sangat ekstrem") { cls = "p-" l; gsub(/ /, "-", cls) }
+    printf "<tr><td>%d</td><td>%s</td><td>%s</td><td><span class=\"pill %s\">%s</span></td><td>%s</td></tr>\n", NR-1, $2, $3, cls, toupper(l), $5
   }' "$CSV"
 fi
 
 cat << HTML
 </table>
+<script>
+function cari() {
+  var v = document.getElementById("q").value.toLowerCase();
+  document.querySelectorAll("#t tr").forEach(function (r, i) {
+    if (i > 0) r.style.display = r.textContent.toLowerCase().indexOf(v) > -1 ? "" : "none";
+  });
+}
+</script>
 </main>
 <footer>Mini Project Workshop Sistem Operasi dan Jaringan &middot; Halaman ini dibuat otomatis oleh 06_build_dashboard.sh</footer>
 </body>

@@ -1,0 +1,121 @@
+Date,Region,Area,Warning_Level,Code
+2026-12-13,Aceh,Perairan Sabang Banda Aceh,sedang,P.A.04
+2026-12-13,Aceh,Perairan Aceh Besar - Meulaboh,sedang,P.A.05
+2026-12-13,Aceh,Perairan Aceh Singkil Pulo Banyak,sedang,P.A.07
+2026-12-13,Aceh,Perairan Aceh Barat Daya - Simeulue,sedang,P.A.06
+2026-12-13,Aceh,Perairan Selatan Simeulue,sedang,P.A.08
+2026-12-13,Bali,Selat Lombok Bagian Utara,sedang,P.P.05
+2026-12-13,Bali,Selat Lombok Bagian Selatan,sedang,P.P.06
+2026-12-13,Bali,Selat Badung,sedang,P.P.02
+2026-12-13,Bali,Perairan Selatan P. Bali,sedang,P.P.04
+2026-12-13,Bali,Selat Bali Bagian Selatan,sedang,P.P.03
+2026-12-13,Bangka Belitung,Selat Gelasa,sedang,P.S.09
+2026-12-13,Banten,Selat Sunda Barat Pandeglang,sedang,P.I.04
+2026-12-13,Banten,Perairan Selatan Pandeglang,sedang,P.I.05
+2026-12-13,Banten,Perairan Selatan Lebak,sedang,P.I.06
+2026-12-13,Bengkulu,Perairan Bengkulu Bagian Utara,sedang,P.G.01
+2026-12-13,Bengkulu,Perairan Bengkulu,sedang,P.G.02
+2026-12-13,Bengkulu,Perairan Bengkulu Bagian Selatan,sedang,P.G.03
+2026-12-13,Bengkulu,Perairan P. Enggano,sedang,P.G.04
+2026-12-13,Bengkulu,Samudra Hindia barat Bengkulu,sedang,M.06
+2026-12-13,DI Yogyakarta,Perairan Kulonprogo,sedang,P.N.01
+2026-12-13,DI Yogyakarta,Perairan Bantul,sedang,P.N.02
+2026-12-13,DI Yogyakarta,Perairan Gunungkidul,sedang,P.N.03
+2026-12-13,DKI & Jawa Barat,Perairan Sukabumi,sedang,P.J.08
+2026-12-13,DKI & Jawa Barat,Perairan Cianjur,sedang,P.J.09
+2026-12-13,DKI & Jawa Barat,Perairan Garut,sedang,P.J.10
+2026-12-13,DKI & Jawa Barat,Perairan Tasikmalaya,sedang,P.J.11
+2026-12-13,DKI & Jawa Barat,Perairan Pangandaran,sedang,P.J.12
+2026-12-13,Indonesia,Selat Malaka bagian utara,sedang,M.01
+2026-12-13,Indonesia,Samudra Hindia barat Aceh,sedang,M.03
+2026-12-13,Indonesia,Samudra Hindia barat Kep. Mentawai,sedang,M.05
+2026-12-13,Indonesia,Samudra Hindia barat Bengkulu,sedang,M.06
+2026-12-13,Indonesia,Samudra Hindia selatan Jawa Barat,sedang,M.09
+2026-12-13,Indonesia,Samudra Hindia selatan Jawa Tengah,sedang,M.10
+2026-12-13,Indonesia,Samudra Hindia selatan DI Yogyakarta,sedang,M.11
+2026-12-13,Indonesia,Samudra Hindia selatan Jawa Timur,sedang,M.12
+2026-12-13,Indonesia,Samudra Hindia selatan Bali,sedang,M.13
+2026-12-13,Indonesia,Samudra Hindia selatan NTB,sedang,M.14
+2026-12-13,Indonesia,Samudra Hindia selatan NTT,sedang,M.15
+2026-12-13,Indonesia,Laut Natuna Utara,sedang,M.16
+2026-12-13,Indonesia,Selat Karimata bagian utara,sedang,M.17
+2026-12-13,Indonesia,Selat Makassar bagian utara,sedang,M.22
+2026-12-13,Indonesia,Laut Sulawesi bagian barat,sedang,M.35
+2026-12-13,Indonesia,Laut Sulawesi bagian tengah,sedang,M.36
+2026-12-13,Indonesia,Laut Sulawesi bagian timur,sedang,M.37
+2026-12-13,Indonesia,Laut Maluku,sedang,M.38
+2026-12-13,Indonesia,Samudra Pasifik utara Maluku,sedang,M.39
+2026-12-13,Indonesia,Samudra Pasifik utara Papua Barat Daya,sedang,M.40
+2026-12-13,Indonesia,Samudra Pasifik utara Papua Barat,sedang,M.41
+2026-12-13,Indonesia,Samudra Pasifik utara Papua,sedang,M.42
+2026-12-13,Indonesia,Samudra Hindia barat Kep. Nias,tinggi,M.04
+2026-12-13,Indonesia,Samudra Hindia barat Lampung,tinggi,M.07
+2026-12-13,Indonesia,Samudra Hindia selatan Banten,tinggi,M.08
+2026-12-13,Jawa Tengah,Perairan Cilacap,sedang,P.M.01
+2026-12-13,Jawa Tengah,Perairan Kebumen,sedang,P.M.02
+2026-12-13,Jawa Tengah,Perairan Purworejo,sedang,P.M.03
+2026-12-13,Jawa Timur,Perairan Pacitan,sedang,P.O.26
+2026-12-13,Jawa Timur,Perairan Trenggalek,sedang,P.O.27
+2026-12-13,Jawa Timur,Perairan Tulungagung,sedang,P.O.28
+2026-12-13,Jawa Timur,Perairan Blitar,sedang,P.O.29
+2026-12-13,Jawa Timur,Perairan Malang,sedang,P.O.30
+2026-12-13,Jawa Timur,Perairan Lumajang,sedang,P.O.31
+2026-12-13,Jawa Timur,Perairan Jember,sedang,P.O.32
+2026-12-13,Jawa Timur,Perairan Banyuwangi,sedang,P.O.33
+2026-12-13,Kalimantan Timur,Perairan Kutai Kartanegara - Bontang,sedang,P.Y.04
+2026-12-13,Kalimantan Timur,Perairan Kutai Timur,sedang,P.Y.03
+2026-12-13,Kalimantan Timur,Perairan Berau,sedang,P.Y.02
+2026-12-13,Kalimantan Timur,Perairan Maratua,sedang,P.Y.01
+2026-12-13,Kalimantan Timur,Perairan Penajam - Balikpapan,sedang,P.Y.05
+2026-12-13,Kalimantan Utara,Perairan Tanjung Selor,sedang,P.Z.03
+2026-12-13,Kepulauan Riau,Perairan Selatan Kep. Anambas,sedang,P.Q.01
+2026-12-13,Kepulauan Riau,Perairan Utara Kep. Anambas,sedang,P.Q.02
+2026-12-13,Kepulauan Riau,Perairan Kep. Natuna - Anambas,sedang,P.Q.03
+2026-12-13,Kepulauan Riau,Perairan Barat Kep. Natuna,sedang,P.Q.05
+2026-12-13,Kepulauan Riau,Perairan Utara Kep. Natuna,sedang,P.Q.04
+2026-12-13,Kepulauan Riau,Perairan Timur Kep. Natuna,sedang,P.Q.07
+2026-12-13,Kepulauan Riau,Perairan Selatan Kep. Natuna,sedang,P.Q.06
+2026-12-13,Kepulauan Riau,Perairan Kep. Subi - Serasan,sedang,P.Q.08
+2026-12-13,Kepulauan Riau,Perairan Kep. Bintan,sedang,P.R.03
+2026-12-13,Kepulauan Riau,Perairan Kep. Lingga,sedang,P.R.04
+2026-12-13,Kepulauan Riau,Perairan Kep. Tambelan,sedang,P.R.05
+2026-12-13,Lampung,Perairan Barat Lampung,sedang,P.H.01
+2026-12-13,Lampung,Perairan Teluk Lampung Bagian Selatan,sedang,P.H.04
+2026-12-13,Lampung,Selat Sunda Selatan Lampung,sedang,P.H.02
+2026-12-13,Maluku Utara,Perairan Barat Laut Morotai,sedang,P.AG.01
+2026-12-13,Maluku Utara,Perairan Timur Laut Morotai,sedang,P.AG.02
+2026-12-13,Maluku Utara,Perairan Kep. Loloda,sedang,P.AG.06
+2026-12-13,Maluku Utara,Perairan Tenggara Morotai,sedang,P.AG.04
+2026-12-13,Maluku Utara,Perairan Timur Kep. Halmahera,sedang,P.AG.18
+2026-12-13,Maluku Utara,Perairan Barat Daya Morotai,sedang,P.AG.03
+2026-12-13,Maluku Utara,Perairan Gebe,sedang,P.AG.20
+2026-12-13,Maluku Utara,Perairan Kep. Batang Dua,sedang,P.AG.21
+2026-12-13,Maluku Utara,Perairan Halmahera Barat,sedang,P.AG.07
+2026-12-13,Maluku Utara,Teluk Kao,sedang,P.AG.05
+2026-12-13,Maluku Utara,Perairan Ternate,sedang,P.AG.08
+2026-12-13,Maluku Utara,Perairan Utara Taliabu,sedang,P.AG.22
+2026-12-13,Maluku Utara,Perairan Barat Kayoa,sedang,P.AG.09
+2026-12-13,Maluku Utara,Perairan Barat Bacan,sedang,P.AG.11
+2026-12-13,Maluku Utara,Perairan Utara Mangole,sedang,P.AG.24
+2026-12-13,Papua,Perairan Jayapura,sedang,P.AL.09
+2026-12-13,Papua,Perairan Sarmi - Mamberamo,sedang,P.AL.08
+2026-12-13,Papua,Perairan Utara P. Biak,sedang,P.AL.03
+2026-12-13,Papua,Perairan Timur P. Biak,sedang,P.AL.05
+2026-12-13,Papua,Perairan Barat P. Biak,sedang,P.AL.02
+2026-12-13,Papua,Perairan Utara Serui,sedang,P.AL.06
+2026-12-13,Papua,Perairan Kep. Mapia,sedang,P.AL.01
+2026-12-13,Papua,Samudra Pasifik utara Papua,sedang,M.42
+2026-12-13,Papua,Perairan Utara Manokwari,sedang,P.AJ.01
+2026-12-13,Papua,Samudra Pasifik utara Papua Barat Daya,sedang,M.40
+2026-12-13,Papua Barat,Samudra Pasifik utara Papua Barat,sedang,M.41
+2026-12-13,Papua Barat,Perairan Utara Manokwari,sedang,P.AJ.01
+2026-12-13,Papua Barat,Perairan Timur Manokwari,sedang,P.AJ.02
+2026-12-13,Papua Barat Daya,Perairan Raja Ampat Bagian Utara,sedang,P.AI.01
+2026-12-13,Papua Barat Daya,Perairan Raja Ampat Sorong,sedang,P.AI.02
+2026-12-13,Sulawesi Utara,Perairan Selatan Sulawesi Utara,sedang,P.AA.06
+2026-12-13,Sulawesi Utara,Perairan Minahasa Utara,sedang,P.AA.04
+2026-12-13,Sulawesi Utara,Perairan Kep. Sitaro,sedang,P.AA.03
+2026-12-13,Sulawesi Utara,Perairan Kep. Sangihe,sedang,P.AA.02
+2026-12-13,Sulawesi Utara,Perairan Kep. Talaud,sedang,P.AA.01
+2026-12-13,Sulawesi Utara,Laut Sulawesi bagian timur,sedang,M.37
+2026-12-13,Sulawesi Utara,Laut Maluku,sedang,M.38

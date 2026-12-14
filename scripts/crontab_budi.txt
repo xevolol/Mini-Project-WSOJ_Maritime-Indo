@@ -19,3 +19,6 @@ L=/home/budi/logs/cron.log
 
 # Auto-deploy: ambil update dari GitHub tiap 10 menit (memicu hook post-merge)
 */10 * * * * cd /home/budi/datapipeline && git pull -q >> $L 2>&1
+
+# Salin dashboard ke GitHub Pages (branch gh-pages) 5 menit setelah pipeline
+5,35 * * * * $S/publish_pages.sh >> $L 2>&1

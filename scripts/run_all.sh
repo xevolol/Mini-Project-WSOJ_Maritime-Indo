@@ -19,7 +19,7 @@ waktu() { date '+%Y-%m-%d %H:%M:%S'; }
 gagal() {
   echo "[ERROR] Pipeline GAGAL di baris $1 pada $(waktu)" >> "$LOG_FILE"
   echo "GAGAL|$(waktu)|cek $LOG_FILE" > "$STATUS_FILE"
-  "$DIR/06_build_dashboard.sh" >> "$LOG_FILE" 2>&1 || true
+  "$DIR/04_dashboard.sh" >> "$LOG_FILE" 2>&1 || true
 }
 trap 'gagal $LINENO' ERR
 
@@ -41,7 +41,7 @@ trap 'gagal $LINENO' ERR
   "$DIR/04_cleanup.sh"
 
   echo "BERHASIL|$(waktu)|$BARIS baris data" > "$STATUS_FILE"
-  "$DIR/06_build_dashboard.sh"
+  "$DIR/04_dashboard.sh"
   echo "[DONE] Pipeline selesai: $(waktu)"
   echo "=========================================="
 } >> "$LOG_FILE" 2>&1

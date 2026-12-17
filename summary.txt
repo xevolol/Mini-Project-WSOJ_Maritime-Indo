@@ -1,0 +1,12 @@
+Tanggal : 2026-12-17
+Sumber  : BMKG Maritim (wave-warning.json)
+Total   : 205 baris data
+--- Sebaran Status ---
+    204 sedang
+      1 tinggi
+--- 5 Wilayah Terbanyak ---
+     25 Indonesia
+     18 NTT
+     16 Maluku Utara
+     15 Maluku
+     11 Sulawesi Selatan

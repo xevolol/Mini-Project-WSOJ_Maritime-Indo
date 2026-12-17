@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="300">
+<title>WSOJ Maritime Indo - Dashboard Peringatan Gelombang</title>
+<style>
+:root{--bg:#0a0f1c;--p:#101828;--p2:#0b1322;--ln:#1c2740;--tx:#e6ebf5;--mu:#8a97b2;--ac:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 22px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{margin:0;font-size:22px}
+h2{margin:0 0 12px;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mu);font-size:12.5px;margin-top:4px}
+.chip{border:1px solid;border-radius:999px;padding:6px 14px;font-weight:700;font-size:12.5px}
+.chip.ok,.hc.ok{--c:#22c55e}.chip.bad,.hc.bad{--c:#ef4444}.chip{color:var(--c);border-color:var(--c)}
+.grid{display:grid;gap:12px}
+.g5{grid-template-columns:repeat(5,1fr)}.g7{grid-template-columns:repeat(7,1fr)}
+.hc{background:var(--p);border:1px solid var(--ln);border-top:3px solid var(--c,#38bdf8);border-radius:10px;padding:12px 14px}
+.hc small{display:block;color:var(--mu);font-size:11.5px}
+.hc b{display:block;font-size:20px;margin:4px 0;color:var(--c,var(--tx))}
+.hc span{display:block;color:var(--mu);font-size:11.5px}
+.card{background:var(--p);border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px}
+.card b{display:block;font-size:13px}.card small{color:var(--mu);font-size:11.5px}
+.card .n{display:block;margin-top:8px;font-size:30px;font-weight:800;color:var(--c);line-height:1}
+.tenang{--c:#3b82f6}.rendah{--c:#22c55e}.sedang{--c:#eab308}.tinggi{--c:#f97316}
+.sangat-tinggi{--c:#ef4444}.ekstrem{--c:#d946ef}.sangat-ekstrem{--c:#f1f5f9}
+sec,.sec{display:block;margin-top:22px}
+.note{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:12px 16px;color:#b6c1d8;font-size:13px;margin-top:18px}
+.main{display:grid;grid-template-columns:minmax(300px,4fr) 7fr;gap:18px;align-items:start;margin-top:18px}
+.panel{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:18px 20px}
+.brow{display:grid;grid-template-columns:118px 1fr 30px;gap:10px;align-items:center;font-size:12.5px;margin-bottom:9px}
+.lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brow b{text-align:right}
+.track{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--p2)}
+.track i{display:block;height:100%}.s1{background:#eab308}.s2{background:#f97316}.s3{background:#64748b}
+.lg{color:var(--mu);font-size:12px;margin-top:10px}
+.tbl{max-height:640px;overflow:auto;border:1px solid var(--ln);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--p);text-align:left;color:var(--ac);font-size:12px;padding:11px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--ln)}td.n{text-align:right}td:first-child{white-space:nowrap}
+.b{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:2px 10px}
+.b-tenang{--c:#3b82f6}.b-rendah{--c:#22c55e}.b-sedang{--c:#eab308}.b-tinggi{--c:#f97316}
+.b-sangat-tinggi{--c:#ef4444}.b-ekstrem{--c:#d946ef}.b-sangat-ekstrem{--c:#f1f5f9}
+.dl a{display:inline-block;margin:0 10px 8px 0;padding:9px 16px;border:1px solid var(--ac);border-radius:8px;color:var(--ac);text-decoration:none;font-weight:600}
+.dl a:hover{background:var(--ac);color:#04121f}
+.g3{grid-template-columns:repeat(3,1fr)}
+pre{margin:0;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;word-break:break-all;color:#cbd5e1}
+@media(max-width:1000px){.g5,.g3{grid-template-columns:repeat(2,1fr)}.g7{grid-template-columns:repeat(4,1fr)}.main{grid-template-columns:1fr}}
+@media(max-width:560px){.g7{grid-template-columns:repeat(2,1fr)}.wrap{padding:14px 12px 30px}}
+</style></head><body><div class="wrap">
+<header><div><h1>WSOJ Maritime Indo: Dashboard Peringatan Gelombang</h1>
+<div class="meta"><span>Sumber: BMKG Maritim</span><span>Tanggal data: 2026-12-17</span><span>Diperbarui: 2026-12-17 23:30:02</span><span>Sumber data: ASLI</span></div></div>
+<span class="chip bad">PERLU PERHATIAN</span></header>
+
+<div class="sec"><h2>Status kesehatan pipeline</h2><div class="grid g5">
+<div class="hc ok"><small>Pipeline terakhir</small><b>BERHASIL</b><span>2026-12-17 23:30:01, 205 baris data</span></div>
+<div class="hc bad"><small>Backup ke server cadangan</small><b>GAGAL</b><span>2026-12-17 23:15:04; arsip lokal 16K</span></div>
+<div class="hc ok"><small>Koneksi ke API BMKG</small><b>TERHUBUNG</b><span>nc dataweb.bmkg.go.id:443 berhasil</span></div>
+<div class="hc"><small>CPU / RAM server</small><b>1.9%</b><span>RAM 1781/3922 MB (45.4%)</span></div>
+<div class="hc"><small>Disk / Load</small><b>11G/19G (58%)</b><span>Load 0.06 0.03 0.00</span></div>
+</div></div>
+
+<div class="sec dl"><h2>Unduh data</h2>
+<a href="wave_warning.csv" download>Unduh dataset bersih (CSV)</a>
+<a href="summary.txt" download>Unduh ringkasan (TXT)</a>
+</div>
+<div class="sec"><h2>Jumlah wilayah per kategori</h2><div class="grid g7">
+<div class="card tenang"><b>Tenang</b><small>0.0 - 0.5m</small><span class="n">0</span></div>
+<div class="card rendah"><b>Rendah</b><small>0.5 - 1.25m</small><span class="n">0</span></div>
+<div class="card sedang"><b>Sedang</b><small>1.25 - 2.5m</small><span class="n">204</span></div>
+<div class="card tinggi"><b>Tinggi</b><small>2.5 - 4.0m</small><span class="n">1</span></div>
+<div class="card sangat-tinggi"><b>Sangat Tinggi</b><small>4.0 - 6.0m</small><span class="n">0</span></div>
+<div class="card ekstrem"><b>Ekstrem</b><small>6.0 - 9.0m</small><span class="n">0</span></div>
+<div class="card sangat-ekstrem"><b>Sangat Ekstrem</b><small>&gt; 9.0m</small><span class="n">0</span></div>
+</div></div>
+<div class="note"><b>Catatan Sumber Data BMKG:</b> Endpoint wave-warning.json hanya memuat wilayah berstatus peringatan dini (kategori Sedang ke atas), sehingga kategori Tenang dan Rendah biasanya bernilai 0.</div>
+<div class="main"><section class="panel"><h2>Provinsi dengan peringatan terbanyak</h2>
+<div class="brow"><span class="lb" title="Indonesia">Indonesia</span><div class="track"><i class="s1" style="width:96.0%"></i><i class="s2" style="width:4.0%"></i><i class="s3" style="width:0.0%"></i></div><b>25</b></div>
+<div class="brow"><span class="lb" title="NTT">NTT</span><div class="track"><i class="s1" style="width:72.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>18</b></div>
+<div class="brow"><span class="lb" title="Maluku Utara">Maluku Utara</span><div class="track"><i class="s1" style="width:64.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>16</b></div>
+<div class="brow"><span class="lb" title="Maluku">Maluku</span><div class="track"><i class="s1" style="width:60.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>15</b></div>
+<div class="brow"><span class="lb" title="Sulawesi Selatan">Sulawesi Selatan</span><div class="track"><i class="s1" style="width:44.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>11</b></div>
+<div class="brow"><span class="lb" title="Kepulauan Riau">Kepulauan Riau</span><div class="track"><i class="s1" style="width:40.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>10</b></div>
+<div class="brow"><span class="lb" title="Papua">Papua</span><div class="track"><i class="s1" style="width:40.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>10</b></div>
+<div class="brow"><span class="lb" title="Sulawesi Tenggara">Sulawesi Tenggara</span><div class="track"><i class="s1" style="width:40.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>10</b></div>
+<div class="brow"><span class="lb" title="Sulawesi Utara">Sulawesi Utara</span><div class="track"><i class="s1" style="width:36.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>9</b></div>
+<div class="brow"><span class="lb" title="Jawa Timur">Jawa Timur</span><div class="track"><i class="s1" style="width:32.0%"></i><i class="s2" style="width:0.0%"></i><i class="s3" style="width:0.0%"></i></div><b>8</b></div>
+<div class="lg">Kuning: sedang. Oranye: tinggi. Abu-abu: kategori lain. 10 wilayah teratas.</div></section>
+<section class="panel"><h2>Status Gelombang Per Wilayah (205 Wilayah)</h2><div class="tbl"><table>
+<thead><tr><th>DATE</th><th>REGION</th><th>AREA</th><th>WARNING_LEVEL</th><th>CODE</th><th>KATEGORI BMKG</th></tr></thead><tbody>
+<tr><td>2026-12-17</td><td>Aceh</td><td>Perairan Sabang Banda Aceh</td><td>sedang</td><td>P.A.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Aceh</td><td>Perairan Aceh Besar - Meulaboh</td><td>sedang</td><td>P.A.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Aceh</td><td>Perairan Aceh Barat Daya - Simeulue</td><td>sedang</td><td>P.A.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Aceh</td><td>Perairan Aceh Singkil Pulo Banyak</td><td>sedang</td><td>P.A.07</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Aceh</td><td>Perairan Selatan Simeulue</td><td>sedang</td><td>P.A.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bali</td><td>Selat Lombok Bagian Utara</td><td>sedang</td><td>P.P.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bali</td><td>Selat Lombok Bagian Selatan</td><td>sedang</td><td>P.P.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bali</td><td>Selat Badung</td><td>sedang</td><td>P.P.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bali</td><td>Perairan Selatan P. Bali</td><td>sedang</td><td>P.P.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bali</td><td>Selat Bali Bagian Selatan</td><td>sedang</td><td>P.P.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bangka Belitung</td><td>Perairan P. Belitung Bagian Timur</td><td>sedang</td><td>P.S.11</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bangka Belitung</td><td>Perairan P. Belitung Bagian Selatan</td><td>sedang</td><td>P.S.12</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bangka Belitung</td><td>Selat Gelasa</td><td>sedang</td><td>P.S.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bangka Belitung</td><td>Perairan Bangka Selatan Bagian Timur</td><td>sedang</td><td>P.S.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bangka Belitung</td><td>Perairan Bangka Barat Bagian Utara</td><td>sedang</td><td>P.S.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bangka Belitung</td><td>Perairan Bangka Bagian Utara</td><td>sedang</td><td>P.S.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Banten</td><td>Selat Sunda Barat Pandeglang</td><td>sedang</td><td>P.I.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Banten</td><td>Perairan Selatan Pandeglang</td><td>sedang</td><td>P.I.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Banten</td><td>Perairan Selatan Lebak</td><td>sedang</td><td>P.I.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bengkulu</td><td>Perairan Bengkulu Bagian Utara</td><td>sedang</td><td>P.G.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bengkulu</td><td>Perairan Bengkulu</td><td>sedang</td><td>P.G.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bengkulu</td><td>Perairan Bengkulu Bagian Selatan</td><td>sedang</td><td>P.G.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bengkulu</td><td>Perairan P. Enggano</td><td>sedang</td><td>P.G.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Bengkulu</td><td>Samudra Hindia barat Bengkulu</td><td>sedang</td><td>M.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>DI Yogyakarta</td><td>Perairan Kulonprogo</td><td>sedang</td><td>P.N.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>DI Yogyakarta</td><td>Perairan Bantul</td><td>sedang</td><td>P.N.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>DI Yogyakarta</td><td>Perairan Gunungkidul</td><td>sedang</td><td>P.N.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>DKI &amp; Jawa Barat</td><td>Perairan Sukabumi</td><td>sedang</td><td>P.J.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>DKI &amp; Jawa Barat</td><td>Perairan Cianjur</td><td>sedang</td><td>P.J.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>DKI &amp; Jawa Barat</td><td>Perairan Garut</td><td>sedang</td><td>P.J.10</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>DKI &amp; Jawa Barat</td><td>Perairan Tasikmalaya</td><td>sedang</td><td>P.J.11</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>DKI &amp; Jawa Barat</td><td>Perairan Pangandaran</td><td>sedang</td><td>P.J.12</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Gorontalo</td><td>Perairan Utara Gorontalo</td><td>sedang</td><td>P.AB.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Selat Malaka bagian utara</td><td>sedang</td><td>M.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia barat Aceh</td><td>sedang</td><td>M.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia barat Kep. Mentawai</td><td>sedang</td><td>M.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia barat Bengkulu</td><td>sedang</td><td>M.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia barat Lampung</td><td>sedang</td><td>M.07</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia selatan Banten</td><td>sedang</td><td>M.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia selatan Jawa Barat</td><td>sedang</td><td>M.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia selatan Jawa Tengah</td><td>sedang</td><td>M.10</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia selatan DI Yogyakarta</td><td>sedang</td><td>M.11</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia selatan Jawa Timur</td><td>sedang</td><td>M.12</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia selatan Bali</td><td>sedang</td><td>M.13</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia selatan NTB</td><td>sedang</td><td>M.14</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia selatan NTT</td><td>sedang</td><td>M.15</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Laut Natuna Utara</td><td>sedang</td><td>M.16</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Selat Karimata bagian utara</td><td>sedang</td><td>M.17</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Selat Makassar bagian utara</td><td>sedang</td><td>M.22</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Laut Sulawesi bagian barat</td><td>sedang</td><td>M.35</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Laut Sulawesi bagian tengah</td><td>sedang</td><td>M.36</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Laut Sulawesi bagian timur</td><td>sedang</td><td>M.37</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Laut Maluku</td><td>sedang</td><td>M.38</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Pasifik utara Maluku</td><td>sedang</td><td>M.39</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Pasifik utara Papua Barat Daya</td><td>sedang</td><td>M.40</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Pasifik utara Papua Barat</td><td>sedang</td><td>M.41</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Pasifik utara Papua</td><td>sedang</td><td>M.42</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Indonesia</td><td>Samudra Hindia barat Kep. Nias</td><td>tinggi</td><td>M.04</td><td><span class="b b-tinggi">TINGGI (2.5 - 4.0m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Tengah</td><td>Perairan Kep. Karimunjawa Bagian Barat</td><td>sedang</td><td>P.K.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Tengah</td><td>Perairan Kep. Karimunjawa Bagian Timur</td><td>sedang</td><td>P.K.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Tengah</td><td>Perairan Pekalongan - Kendal</td><td>sedang</td><td>P.K.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Tengah</td><td>Perairan Semarang - Demak</td><td>sedang</td><td>P.K.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Tengah</td><td>Perairan Jepara</td><td>sedang</td><td>P.K.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Timur</td><td>Perairan Pacitan</td><td>sedang</td><td>P.O.26</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Timur</td><td>Perairan Trenggalek</td><td>sedang</td><td>P.O.27</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Timur</td><td>Perairan Blitar</td><td>sedang</td><td>P.O.29</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Timur</td><td>Perairan Tulungagung</td><td>sedang</td><td>P.O.28</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Timur</td><td>Perairan Malang</td><td>sedang</td><td>P.O.30</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Timur</td><td>Perairan Lumajang</td><td>sedang</td><td>P.O.31</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Timur</td><td>Perairan Banyuwangi</td><td>sedang</td><td>P.O.33</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Jawa Timur</td><td>Perairan Jember</td><td>sedang</td><td>P.O.32</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Barat</td><td>Perairan Sambas</td><td>sedang</td><td>P.V.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Barat</td><td>Perairan Pontianak - Mempawah</td><td>sedang</td><td>P.V.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Selatan</td><td>Perairan Tanah Laut</td><td>sedang</td><td>P.X.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Selatan</td><td>Perairan Kotabaru</td><td>sedang</td><td>P.X.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Tengah</td><td>Perairan Pangkalan Bun</td><td>sedang</td><td>P.W.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Tengah</td><td>Perairan Kumai</td><td>sedang</td><td>P.W.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Tengah</td><td>Perairan Kuala Pembuang</td><td>sedang</td><td>P.W.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Tengah</td><td>Perairan Teluk Sampit</td><td>sedang</td><td>P.W.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Timur</td><td>Perairan Maratua</td><td>sedang</td><td>P.Y.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Timur</td><td>Perairan Berau</td><td>sedang</td><td>P.Y.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Timur</td><td>Perairan Kutai Timur</td><td>sedang</td><td>P.Y.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Utara</td><td>Perairan Tanjung Selor</td><td>sedang</td><td>P.Z.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kalimantan Utara</td><td>Perairan Tarakan</td><td>sedang</td><td>P.Z.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Selatan Kep. Anambas</td><td>sedang</td><td>P.Q.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Utara Kep. Anambas</td><td>sedang</td><td>P.Q.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Kep. Natuna - Anambas</td><td>sedang</td><td>P.Q.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Barat Kep. Natuna</td><td>sedang</td><td>P.Q.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Utara Kep. Natuna</td><td>sedang</td><td>P.Q.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Timur Kep. Natuna</td><td>sedang</td><td>P.Q.07</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Selatan Kep. Natuna</td><td>sedang</td><td>P.Q.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Kep. Subi - Serasan</td><td>sedang</td><td>P.Q.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Kep. Tambelan</td><td>sedang</td><td>P.R.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Kepulauan Riau</td><td>Perairan Kep. Bintan</td><td>sedang</td><td>P.R.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Lampung</td><td>Perairan Barat Lampung</td><td>sedang</td><td>P.H.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Lampung</td><td>Selat Sunda Selatan Lampung</td><td>sedang</td><td>P.H.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Lampung</td><td>Perairan Teluk Lampung Bagian Selatan</td><td>sedang</td><td>P.H.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Lampung</td><td>Perairan Timur Lampung Bagian Selatan</td><td>sedang</td><td>P.H.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Seram Bagian Barat</td><td>sedang</td><td>P.AH.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Selatan P. Buru</td><td>sedang</td><td>P.AH.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Laut Banda</td><td>sedang</td><td>M.29</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan P. Ambon - P. Lease</td><td>sedang</td><td>P.AH.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Seram Bagian Timur (P. Gorong)</td><td>sedang</td><td>P.AH.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Kep. Kai</td><td>sedang</td><td>P.AH.11</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Utara Kep. Aru</td><td>sedang</td><td>P.AH.12</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Selatan Kep. Aru</td><td>sedang</td><td>P.AH.13</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Timur Kep. Tanimbar</td><td>sedang</td><td>P.AH.15</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Barat Kep. Tanimbar</td><td>sedang</td><td>P.AH.14</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Laut Arafuru bagian tengah</td><td>sedang</td><td>M.33</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Laut Arafuru bagian barat</td><td>sedang</td><td>M.32</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Kep. Babar</td><td>sedang</td><td>P.AH.16</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Kep. Sermata - Kep. Leti</td><td>sedang</td><td>P.AH.17</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku</td><td>Perairan Wetar</td><td>sedang</td><td>P.AH.18</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Barat Laut Morotai</td><td>sedang</td><td>P.AG.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Timur Laut Morotai</td><td>sedang</td><td>P.AG.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Kep. Loloda</td><td>sedang</td><td>P.AG.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Tenggara Morotai</td><td>sedang</td><td>P.AG.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Timur Kep. Halmahera</td><td>sedang</td><td>P.AG.18</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Barat Daya Morotai</td><td>sedang</td><td>P.AG.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Gebe</td><td>sedang</td><td>P.AG.20</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Kep. Batang Dua</td><td>sedang</td><td>P.AG.21</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Halmahera Barat</td><td>sedang</td><td>P.AG.07</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Teluk Kao</td><td>sedang</td><td>P.AG.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Ternate</td><td>sedang</td><td>P.AG.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Barat Kayoa</td><td>sedang</td><td>P.AG.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Barat Bacan</td><td>sedang</td><td>P.AG.11</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Utara Mangole</td><td>sedang</td><td>P.AG.24</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Utara Taliabu</td><td>sedang</td><td>P.AG.22</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Maluku Utara</td><td>Perairan Selatan Taliabu</td><td>sedang</td><td>P.AG.23</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTB</td><td>Perairan Selatan P. Lombok</td><td>sedang</td><td>P.T.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTB</td><td>Selat Alas Bagian Selatan</td><td>sedang</td><td>P.T.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTB</td><td>Perairan Selatan P. Sumbawa</td><td>sedang</td><td>P.T.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Selat Sape Bagian Selatan</td><td>sedang</td><td>P.U.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Utara Flores</td><td>sedang</td><td>P.U.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Selat Flores - Lamakera</td><td>sedang</td><td>P.U.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Selat Pantar</td><td>sedang</td><td>P.U.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Selat Alor</td><td>sedang</td><td>P.U.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Selatan Flores</td><td>sedang</td><td>P.U.07</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Selatan Alor - Pantar</td><td>sedang</td><td>P.U.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Selat Sumba Bagian Barat</td><td>sedang</td><td>P.U.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Selat Sumba Bagian Timur</td><td>sedang</td><td>P.U.10</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Laut Sawu</td><td>sedang</td><td>P.U.11</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Selat Ombai</td><td>sedang</td><td>P.U.12</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Selatan Sumba</td><td>sedang</td><td>P.U.13</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Utara Sabu - Raijua</td><td>sedang</td><td>P.U.14</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Utara Timor</td><td>sedang</td><td>P.U.15</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Utara Kupang - Rote</td><td>sedang</td><td>P.U.16</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Selatan Sabu - Raijua</td><td>sedang</td><td>P.U.18</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Selatan Timor - Rote</td><td>sedang</td><td>P.U.19</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>NTT</td><td>Perairan Taman Nasional Komodo</td><td>sedang</td><td>P.U.21</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Perairan Jayapura</td><td>sedang</td><td>P.AL.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Perairan Sarmi - Mamberamo</td><td>sedang</td><td>P.AL.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Perairan Timur P. Biak</td><td>sedang</td><td>P.AL.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Perairan Utara P. Biak</td><td>sedang</td><td>P.AL.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Perairan Barat P. Biak</td><td>sedang</td><td>P.AL.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Perairan Utara Serui</td><td>sedang</td><td>P.AL.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Perairan Kep. Mapia</td><td>sedang</td><td>P.AL.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Perairan Utara Manokwari</td><td>sedang</td><td>P.AJ.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Samudra Pasifik utara Papua</td><td>sedang</td><td>M.42</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua</td><td>Samudra Pasifik utara Papua Barat</td><td>sedang</td><td>M.41</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua Barat</td><td>Samudra Pasifik utara Papua Barat</td><td>sedang</td><td>M.41</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua Barat</td><td>Perairan Utara Manokwari</td><td>sedang</td><td>P.AJ.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua Barat</td><td>Perairan Timur Manokwari</td><td>sedang</td><td>P.AJ.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua Barat Daya</td><td>Perairan Raja Ampat Bagian Utara</td><td>sedang</td><td>P.AI.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Papua Barat Daya</td><td>Perairan Raja Ampat Sorong</td><td>sedang</td><td>P.AI.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Barat</td><td>Perairan Polewali</td><td>sedang</td><td>P.AD.10</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Barat</td><td>Perairan Balanipa</td><td>sedang</td><td>P.AD.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Barat</td><td>Perairan Majene</td><td>sedang</td><td>P.AD.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Pinrang</td><td>sedang</td><td>P.AE.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Barru</td><td>sedang</td><td>P.AE.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Pangkep</td><td>sedang</td><td>P.AE.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Makassar</td><td>sedang</td><td>P.AE.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Jeneponto</td><td>sedang</td><td>P.AE.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Bulukumba</td><td>sedang</td><td>P.AE.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Kep. Selayar</td><td>sedang</td><td>P.AE.07</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Kep. Takabonerate</td><td>sedang</td><td>P.AE.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Sinjai</td><td>sedang</td><td>P.AE.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Wajo</td><td>sedang</td><td>P.AE.11</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Selatan</td><td>Perairan Luwu</td><td>sedang</td><td>P.AE.12</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Laut Banda Timur Wawoni</td><td>sedang</td><td>P.AF.07</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Perairan Buton</td><td>sedang</td><td>P.AF.13</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Laut Banda Timur Wakatobi</td><td>sedang</td><td>P.AF.19</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Perairan Wakatobi Bagian Barat</td><td>sedang</td><td>P.AF.18</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Perairan Wakatobi Bagian Timur</td><td>sedang</td><td>P.AF.17</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Laut Flores Selatan Buton</td><td>sedang</td><td>P.AF.12</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Perairan Baubau</td><td>sedang</td><td>P.AF.11</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Teluk Bone Barat Kabaena</td><td>sedang</td><td>P.AF.16</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Teluk Bone Barat Kolaka Utara</td><td>sedang</td><td>P.AF.14</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Tenggara</td><td>Teluk Bone Barat Kolaka</td><td>sedang</td><td>P.AF.15</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Perairan Utara Sulawesi Utara</td><td>sedang</td><td>P.AA.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Perairan Selatan Sulawesi Utara</td><td>sedang</td><td>P.AA.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Perairan Minahasa Utara</td><td>sedang</td><td>P.AA.04</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Perairan Kep. Sitaro</td><td>sedang</td><td>P.AA.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Perairan Kep. Sangihe</td><td>sedang</td><td>P.AA.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Perairan Kep. Talaud</td><td>sedang</td><td>P.AA.01</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Laut Sulawesi bagian timur</td><td>sedang</td><td>M.37</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Laut Sulawesi bagian tengah</td><td>sedang</td><td>M.36</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sulawesi Utara</td><td>Laut Maluku</td><td>sedang</td><td>M.38</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sumatera Barat</td><td>Perairan Padang - Padang Pariaman</td><td>sedang</td><td>P.D.02</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sumatera Barat</td><td>Perairan Pesisir Selatan</td><td>sedang</td><td>P.D.03</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sumatera Barat</td><td>Perairan Timur Sipora</td><td>sedang</td><td>P.D.05</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sumatera Barat</td><td>Perairan Timur Pagai</td><td>sedang</td><td>P.D.06</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sumatera Barat</td><td>Perairan Barat Siberut</td><td>sedang</td><td>P.D.07</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sumatera Barat</td><td>Perairan Barat Pagai</td><td>sedang</td><td>P.D.09</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+<tr><td>2026-12-17</td><td>Sumatera Barat</td><td>Perairan Barat Sipora</td><td>sedang</td><td>P.D.08</td><td><span class="b b-sedang">SEDANG (1.25 - 2.5m)</span></td></tr>
+</tbody></table></div></section></div>
+<div class="sec"><h2>Access log web server (Apache)</h2>
+<div class="lg">Total request: 15</div><div class="grid g3">
+<div class="panel"><b>Status code</b><table>
+<tr><td>200</td><td class="n">12</td></tr>
+<tr><td>404</td><td class="n">3</td></tr>
+</table></div>
+<div class="panel"><b>Path teratas</b><table>
+<tr><td>/</td><td class="n">5</td></tr>
+<tr><td>/~azzam3326600045_2/</td><td class="n">3</td></tr>
+<tr><td>/favicon.ico</td><td class="n">3</td></tr>
+<tr><td>/~azzam3326600045_1/</td><td class="n">2</td></tr>
+<tr><td>/icons/openlogo-75.png</td><td class="n">2</td></tr>
+</table></div>
+<div class="panel"><b>IP teratas</b><table>
+<tr><td>192.168.45.10</td><td class="n">15</td></tr>
+</table></div></div>
+</div>
+<div class="sec"><h2>Log terbaru</h2><div class="grid g3">
+<div><small class="lg">Eksekusi pipeline</small><pre>
+[OK] Data Quality Check lolos: 205 baris valid
+[OK] Load SQLite: 205 baris untuk 2026-12-17 -&gt; /home/budi/datapipeline/db/maritim.db
+[OK] Ringkasan : /home/budi/datapipeline/clean-data/2026-12-17/summary_2026-12-17.txt
+[OK] Arsip     : /home/budi/datapipeline/backups/wave_2026-12-17.tar.gz
+[OK] Cleanup: folder data &gt; 7 hari &amp; arsip &gt; 30 hari dihapus
+</pre></div>
+<div><small class="lg">Backup rsync (SSH)</small><pre>
+ssh: connect to host backupsrv port 22: No route to host
+[2026-12-17 22:15:04] GAGAL: server backup tidak bisa dihubungi
+[2026-12-17 23:15:01] MULAI backup /home/budi/datapipeline/clean-data/ -&gt; backupuser@backupsrv:/home/backupuser/backup_data/clean-data/
+ssh: connect to host backupsrv port 22: No route to host
+[2026-12-17 23:15:04] GAGAL: server backup tidak bisa dihubungi
+</pre></div>
+<div><small class="lg">Resource server</small><pre>
+      24371 azzam     0.3 11.9 firefox-esr
+       2214 azzam     0.2  7.5 gnome-software
+       2090 azzam     0.5  7.0 gnome-shell
+       1962 azzam     0.0  5.2 VBoxClient
+      24457 azzam     0.1  4.1 Privileged Cont
+</pre></div>
+</div></div></div></body></html>
